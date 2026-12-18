@@ -21,6 +21,7 @@ import {
 import { isWithinInterval } from "date-fns";
 import low from "lowdb";
 import FileSync from "lowdb/adapters/FileSync";
+import Memory from "lowdb/adapters/Memory";
 import shortid from "shortid";
 import {
   BankAccount,
@@ -87,7 +88,10 @@ const NOTIFICATION_TABLE = "notifications";
 const BANK_TRANSFER_TABLE = "banktransfers";
 
 const databaseFile = path.join(__dirname, "../data/database.json");
-const adapter = new FileSync<DbSchema>(databaseFile);
+const adapter =
+  process.env.NODE_ENV === "test" && process.env.RWA_IN_MEMORY_DB === "true"
+    ? new Memory<DbSchema>("playwright")
+    : new FileSync<DbSchema>(databaseFile);
 
 const db = low(adapter);
 

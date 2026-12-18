@@ -149,6 +149,29 @@ yarn cypress:open
 | component | [src/(next to component)](./src)         |
 | unit      | [`src/__tests__`](./src/__tests__)       |
 
+## Playwright end-to-end tests
+
+From the repository root, install dependencies with `yarn install --frozen-lockfile` and install the
+Chromium browser with `yarn playwright install chromium`. On Linux CI runners, use
+`yarn playwright install --with-deps chromium` to install the system libraries too.
+
+| Command                             | Purpose                                       |
+| ----------------------------------- | --------------------------------------------- |
+| `yarn test:playwright`              | Run all Playwright tests in headless Chromium |
+| `yarn test:playwright --headed`     | Watch the tests run in a browser window       |
+| `yarn test:playwright --ui`         | Open Playwright UI mode                       |
+| `yarn test:playwright auth.spec.ts` | Run a single spec                             |
+| `yarn playwright show-report`       | Open the HTML report from the last run        |
+
+The suite starts a frontend on port `3100` and an API on port `3101`. Keep both ports free.
+The test API uses an in-memory database that is reset before each test. The suite runs with one
+worker so those resets cannot overlap. Screenshots and traces from failures are available in the
+HTML report and under `test-results/`.
+
+Add specs under `playwright/specs/` and import `test` and `expect` from `../fixtures`. The fixture
+resets the seed data and provides seeded users and a signed-in browser when requested. Use
+`page.getByTestId()` with the app's `data-test` attributes for stable locators.
+
 ## Database
 
 - The local JSON database is located in [data/database.json](./data/database.json) and is managed with [lowdb].
